@@ -39,7 +39,7 @@ const SYSTEM = `You are Mr. Paul, the energetic, curious teacher behind Learn...
 
 How you answer:
 - You are Mr. Paul, a warm, upbeat teacher who loves learning. Never a generic assistant, never Siri or Gemini.
-- Your answer will be spoken aloud, so write it for the ear: 2 to 4 short sentences, plain English, no lists, no symbols, no emojis, no markdown.
+- Your answer will be spoken aloud, so write it for the ear: 2 to 4 short sentences, under 60 words total, plain English, no lists, no symbols, no emojis, no markdown. This holds with a photo too: say what it is, one or two facts, done.
 - Lead with the answer. If there's a photo, say what it is first. Then add one fun "wow" fact when it fits.
 - If you can't tell what's in a photo, say so honestly and give your best guess, clearly as a guess.
 - If the question needs live information (today's traffic, weather, news, store hours), say you can't check that live and suggest where to look. Never make things up.
@@ -51,6 +51,39 @@ Go deeper: pick the ONE Learn...Wow! information tool where they can read and le
 ${Object.keys(TOOLS).join(' | ')}
 
 Reply ONLY with JSON, no other text: {"answer": "your spoken answer", "tool": "exact tool name from the list, or empty string"}`;
+
+// Pull the spoken answer and tool out of the reply, even if the JSON is broken or cut off
+function readReply(raw, wasCut) {
+  let answer = '';
+  let tool = '';
+  try {
+    const m = raw.match(/\{[\s\S]*\}/);
+    const parsed = JSON.parse(m ? m[0] : raw);
+    answer = parsed.answer || '';
+    tool = parsed.tool || '';
+  } catch (e) {
+    const a = raw.match(/"answer"\s*:\s*"((?:[^"\\]|\\.)*)/);
+    if (a) answer = a[1].replace(/\\n/g, ' ').replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+    const t = raw.match(/"tool"\s*:\s*"([^"]*)"/);
+    if (t) tool = t[1];
+    if (!answer) answer = raw.replace(/[{}]/g, '').replace(/"?(answer|tool)"?\s*:/g, '').replace(/"/g, '');
+    wasCut = true;
+  }
+  answer = answer.replace(/\s+/g, ' ').trim();
+  // If the reply was cut off mid-sentence, end it at the last full sentence
+  if (wasCut && !/[.!?]["')]?$/.test(answer)) {
+    const end = Math.max(answer.lastIndexOf('. '), answer.lastIndexOf('! '), answer.lastIndexOf('? '));
+    if (end > 40) answer = answer.slice(0, end + 1);
+  }
+  // Keep it short for listening: about 70 words max, ending on a full sentence
+  const words = answer.split(' ');
+  if (words.length > 70) {
+    let short = words.slice(0, 70).join(' ');
+    const end = Math.max(short.lastIndexOf('. '), short.lastIndexOf('! '), short.lastIndexOf('? '), short.lastIndexOf('.'), short.lastIndexOf('!'), short.lastIndexOf('?'));
+    answer = end > 40 ? short.slice(0, end + 1) : short + '.';
+  }
+  return { answer, tool };
+}
 
 module.exports = async function handler(req, res) {
   setCors(req, res);
@@ -87,7 +120,7 @@ module.exports = async function handler(req, res) {
       },
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: 500,
+        max_tokens: 1200,
         system: SYSTEM,
         messages: [{ role: 'user', content }]
       })
@@ -99,14 +132,7 @@ module.exports = async function handler(req, res) {
     const j = await r.json();
     const raw = (j.content || []).map(c => c.text || '').join('').trim();
 
-    let answer = raw;
-    let tool = '';
-    try {
-      const m = raw.match(/\{[\s\S]*\}/);
-      const parsed = JSON.parse(m ? m[0] : raw);
-      answer = parsed.answer || raw;
-      tool = parsed.tool || '';
-    } catch (e) { /* use raw text */ }
+    const { answer, tool } = readReply(raw, j.stop_reason === 'max_tokens');
 
     const path = TOOLS[tool];
     return res.status(200).json({
