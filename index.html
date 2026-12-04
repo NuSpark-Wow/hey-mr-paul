@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hey, Mr. Paul</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1b2440; }
+  .wrap { padding: 8px; max-width: 900px; margin: 0 auto; }
+  .bar { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 8px; background: #14213d; border-radius: 16px; padding: 8px; }
+  .btn { border: 0; border-radius: 12px; cursor: pointer; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 6px; min-height: 64px; -webkit-tap-highlight-color: transparent; transition: transform .1s; }
+  .btn:active { transform: scale(.97); }
+  .btn svg { width: 24px; height: 24px; }
+  .talk { background: #fca311; color: #14213d; }
+  .talk .t1 { font-weight: 700; font-size: 16px; }
+  .talk .t2 { font-size: 12px; }
+  .talk.listening { background: #e63946; color: #fff; animation: pulse 1.2s ease-in-out infinite; }
+  .talk.busy { background: #ffd27a; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(230,57,70,.6); } 50% { box-shadow: 0 0 0 8px rgba(230,57,70,0); } }
+  .side { background: #24345f; color: #fff; font-size: 13px; font-weight: 600; }
+  .side.on { background: #2a9d8f; }
+  .chip { display: none; align-items: center; gap: 8px; margin-top: 8px; background: #eef2fb; border-radius: 12px; padding: 6px 10px; font-size: 13px; }
+  .chip img { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; }
+  .chip button { margin-left: auto; border: 0; background: #14213d; color: #fff; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+  .card { display: none; margin-top: 8px; background: #fff; border: 1px solid #dfe5f2; border-radius: 16px; padding: 14px 16px; }
+  .status { font-size: 13px; color: #4a5578; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+  .asked { font-size: 13px; color: #6b7493; font-style: italic; margin: 0 0 6px; }
+  .answer { font-size: 17px; line-height: 1.55; margin: 0 0 12px; }
+  .controls { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .ctl { border: 1px solid #c9d2e8; background: #fff; color: #14213d; border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .deeper { display: none; width: 100%; text-align: center; text-decoration: none; background: #14213d; color: #fff; border-radius: 12px; padding: 12px; font-weight: 700; font-size: 15px; }
+  .hg-row { display: none; flex-direction: column; align-items: center; padding: 8px 0 4px; }
+  .hg-row p { margin: 6px 0 0; font-size: 14px; color: #4a5578; }
+  .hg { animation: flip 4s ease-in-out infinite; transform-origin: 50px 60px; }
+  .ts { transform-box: fill-box; transform-origin: bottom; animation: drain 4s linear infinite; }
+  .bs { transform-box: fill-box; transform-origin: bottom; animation: fill 4s linear infinite; }
+  .st { animation: stream 4s linear infinite; }
+  @keyframes flip { 0%,85% { transform: rotate(0); } 100% { transform: rotate(180deg); } }
+  @keyframes drain { 0% { transform: scaleY(1); } 85%,100% { transform: scaleY(0); } }
+  @keyframes fill { 0% { transform: scaleY(0); } 85%,100% { transform: scaleY(1); } }
+  @keyframes stream { 0%,83% { opacity: 1; } 85%,100% { opacity: 0; } }
+  .save { display: none; margin-top: 8px; background: #fff; border: 1px solid #dfe5f2; border-radius: 16px; padding: 14px 16px; font-size: 15px; line-height: 1.5; }
+  .save h3 { margin: 0 0 8px; font-size: 16px; }
+  .save ol { margin: 0 0 10px; padding-left: 20px; }
+  .save b { color: #14213d; }
+  .note { font-size: 12px; color: #6b7493; margin: 8px 0 0; text-align: center; }
+  @media (max-width: 380px) { .side { font-size: 12px; } .talk .t1 { font-size: 15px; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+
+  <div class="bar">
+    <button class="btn talk" id="talkBtn" aria-label="Hey, Mr. Paul. Tap to talk">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg>
+      <span class="t1">Hey, Mr. Paul</span>
+      <span class="t2" id="talkSub">Tap to talk</span>
+    </button>
+    <button class="btn side" id="photoBtn" aria-label="Add a photo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      <span id="photoLabel">Add photo</span>
+    </button>
+    <button class="btn side" id="saveBtn" aria-label="Save to your phone">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 8v6M9 11h6"/></svg>
+      <span>Save to phone</span>
+    </button>
+  </div>
+  <input type="file" id="photoInput" accept="image/*" hidden>
+
+  <div class="chip" id="chip">
+    <img id="chipImg" alt="Your photo">
+    <span>Photo added. Now tap <b>Hey, Mr. Paul</b> and ask.</span>
+    <button id="chipRemove">Remove</button>
+  </div>
+
+  <div class="save" id="savePanel">
+    <h3>Put Mr. Paul on your home screen</h3>
+    <p style="margin:0 0 4px"><b>iPhone (Safari):</b></p>
+    <ol>
+      <li>Tap the <b>Share</b> button (the square with the arrow).</li>
+      <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+      <li>Tap <b>Add</b>.</li>
+    </ol>
+    <p style="margin:0 0 4px"><b>Android (Chrome):</b></p>
+    <ol>
+      <li>Tap the <b>three dots</b> in the top corner.</li>
+      <li>Tap <b>Add to Home screen</b>.</li>
+      <li>Tap <b>Add</b>.</li>
+    </ol>
+    <p style="margin:0 0 10px">Now Mr. Paul opens like an app, one tap away whenever you're curious.</p>
+    <button class="ctl" id="saveClose">Close</button>
+  </div>
+
+  <div class="card" id="card">
+    <div class="hg-row" id="hgRow">
+      <svg width="64" height="76" viewBox="0 0 100 120" aria-hidden="true">
+        <defs>
+          <clipPath id="topc"><polygon points="23,13 77,13 51,58 49,58"/></clipPath>
+          <clipPath id="botc"><polygon points="49,62 51,62 77,107 23,107"/></clipPath>
+        </defs>
+        <g class="hg">
+          <g clip-path="url(#topc)"><rect class="ts" x="20" y="28" width="60" height="31" fill="#fca311"/></g>
+          <g clip-path="url(#botc)"><rect class="bs" x="20" y="80" width="60" height="28" fill="#fca311"/></g>
+          <line class="st" x1="50" y1="57" x2="50" y2="106" stroke="#fca311" stroke-width="1.5"/>
+          <path d="M20 10 H80 L52 60 L80 110 H20 L48 60 Z" fill="none" stroke="#4a5578" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="14" y1="8" x2="86" y2="8" stroke="#14213d" stroke-width="4" stroke-linecap="round"/>
+          <line x1="14" y1="112" x2="86" y2="112" stroke="#14213d" stroke-width="4" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <p id="hgText">Mr. Paul is thinking…</p>
+    </div>
+    <div id="answerBox" style="display:none">
+      <p class="status" id="status">Mr. Paul says</p>
+      <p class="asked" id="asked"></p>
+      <p class="answer" id="answer"></p>
+      <div class="controls">
+        <button class="ctl" id="pauseBtn">Pause</button>
+        <button class="ctl" id="stopBtn">Stop</button>
+        <button class="ctl" id="replayBtn">Replay</button>
+        <button class="ctl" id="closeBtn">Close</button>
+      </div>
+      <a class="deeper" id="deeper" target="_top" href="#"></a>
+    </div>
+  </div>
+
+  <p class="note" id="note" style="display:none">Not for use while driving. Mr. Paul can make mistakes, so double-check anything important.</p>
+</div>
+
+<script>
+(function () {
+  var API = '';                      // same Vercel project
+  var BOOST = 1.9;                   // makes Mr. Paul louder (1.0 = normal)
+  var MAX_LISTEN_MS = 15000;
+  var SILENCE_MS = 1600;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var talkBtn = $('talkBtn'), talkSub = $('talkSub'), photoBtn = $('photoBtn'), photoInput = $('photoInput');
+  var chip = $('chip'), chipImg = $('chipImg'), card = $('card'), hgRow = $('hgRow'), hgText = $('hgText');
+  var answerBox = $('answerBox'), answerEl = $('answer'), askedEl = $('asked'), statusEl = $('status');
+  var deeper = $('deeper'), pauseBtn = $('pauseBtn'), note = $('note'), savePanel = $('savePanel');
+
+  var state = 'idle';                // idle | listening | busy | speaking
+  var photoData = null;
+  var audioCtx = null, source = null, lastBuffer = null, paused = false;
+  var recorder = null, stream = null, chunks = [], stopTimer = null, silenceRaf = null;
+
+  // ---------- keep the iframe the right height ----------
+  function postHeight() {
+    try { parent.postMessage({ hmp: 'height', h: document.getElementById('wrap').offsetHeight + 16 }, '*'); } catch (e) {}
+  }
+  new ResizeObserver(postHeight).observe(document.getElementById('wrap'));
+  window.addEventListener('load', postHeight);
+
+  // ---------- audio (louder playback) ----------
+  function ensureAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function stopAudio() {
+    if (source) { try { source.onended = null; source.stop(); } catch (e) {} source = null; }
+    paused = false; pauseBtn.textContent = 'Pause';
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playBuffer(buf) {
+    stopAudio();
+    ensureAudio();
+    source = audioCtx.createBufferSource();
+    source.buffer = buf;
+    var gain = audioCtx.createGain();
+    gain.gain.value = BOOST;
+    var comp = audioCtx.createDynamicsCompressor();   // keeps the louder voice from crackling
+    comp.threshold.value = -10; comp.knee.value = 6; comp.ratio.value = 4;
+    comp.attack.value = 0.003; comp.release.value = 0.2;
+    source.connect(gain); gain.connect(comp); comp.connect(audioCtx.destination);
+    source.onended = function () { if (!paused) { setState('idle'); statusEl.textContent = 'Mr. Paul says'; } };
+    source.start(0);
+    setState('speaking');
+    statusEl.textContent = '🔊 Mr. Paul is speaking';
+  }
+
+  // ---------- states ----------
+  function setState(s) {
+    state = s;
+    talkBtn.classList.remove('listening', 'busy');
+    if (s === 'listening') { talkBtn.classList.add('listening'); talkSub.textContent = 'Listening… tap when done'; }
+    else if (s === 'busy') { talkBtn.classList.add('busy'); talkSub.textContent = 'One moment…'; }
+    else if (s === 'speaking') { talkSub.textContent = 'Tap to ask another'; }
+    else { talkSub.textContent = photoData ? 'Tap and ask about your photo' : 'Tap to talk'; }
+  }
+
+  function showThinking(text) {
+    card.style.display = 'block'; note.style.display = 'block';
+    answerBox.style.display = 'none'; hgRow.style.display = 'flex';
+    hgText.textContent = text;
+  }
+
+  function showAnswer(question, answer, tool, url) {
+    hgRow.style.display = 'none'; answerBox.style.display = 'block';
+    askedEl.textContent = question ? 'You asked: "' + question + '"' : '';
+    answerEl.textContent = answer;
+    if (tool && url) {
+      deeper.style.display = 'block';
+      deeper.href = url;
+      deeper.textContent = 'Go deeper: ' + tool + ' →';
+    } else {
+      deeper.style.display = 'none';
+    }
+  }
+
+  function showError(msg) {
+    setState('idle');
+    showAnswer('', msg, '', '');
+    statusEl.textContent = 'Mr. Paul says';
+  }
+
+  // ---------- listening ----------
+  function pickMime() {
+    var types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+    for (var i = 0; i < types.length; i++) {
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(types[i])) return types[i];
+    }
+    return '';
+  }
+
+  function startListening() {
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      showError("Sorry, this browser can't use the microphone. Try Safari on iPhone or Chrome on Android.");
+      card.style.display = 'block';
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+      stream = s; chunks = [];
+      var mime = pickMime();
+      recorder = mime ? new MediaRecorder(s, { mimeType: mime }) : new MediaRecorder(s);
+      recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      recorder.onstop = handleRecording;
+      recorder.start();
+      setState('listening');
+      watchSilence(s);
+      stopTimer = setTimeout(stopListening, MAX_LISTEN_MS);
+    }).catch(function () {
+      card.style.display = 'block';
+      showError('Mr. Paul needs your microphone. Tap Allow when your phone asks, then try again.');
+    });
+  }
+
+  function watchSilence(s) {
+    try {
+      ensureAudio();
+      var src = audioCtx.createMediaStreamSource(s);
+      var an = audioCtx.createAnalyser(); an.fftSize = 1024;
+      src.connect(an);
+      var data = new Uint8Array(an.fftSize);
+      var heard = false, quietSince = 0, startedAt = Date.now();
+      var tick = function () {
+        if (state !== 'listening') return;
+        an.getByteTimeDomainData(data);
+        var sum = 0;
+        for (var i = 0; i < data.length; i++) { var v = (data[i] - 128) / 128; sum += v * v; }
+        var rms = Math.sqrt(sum / data.length);
+        var now = Date.now();
+        if (rms > 0.04) { heard = true; quietSince = 0; }
+        else if (heard) {
+          if (!quietSince) quietSince = now;
+          if (now - quietSince > SILENCE_MS) { stopListening(); return; }
+        } else if (now - startedAt > 7000) { stopListening(); return; }
+        silenceRaf = requestAnimationFrame(tick);
+      };
+      silenceRaf = requestAnimationFrame(tick);
+    } catch (e) { /* tap to stop still works */ }
+  }
+
+  function stopListening() {
+    clearTimeout(stopTimer);
+    if (silenceRaf) cancelAnimationFrame(silenceRaf);
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+  }
+
+  function blobToBase64(blob) {
+    return new Promise(function (resolve) {
+      var r = new FileReader();
+      r.onloadend = function () { resolve(String(r.result).split(',')[1] || ''); };
+      r.readAsDataURL(blob);
+    });
+  }
+
+  function handleRecording() {
+    var type = (recorder && recorder.mimeType) || 'audio/webm';
+    var blob = new Blob(chunks, { type: type });
+    setState('busy');
+    showThinking('Mr. Paul is listening back…');
+    if (blob.size < 2000) {
+      showError("Mr. Paul didn't catch that. Tap and try again, a little closer to the phone.");
+      return;
+    }
+    blobToBase64(blob).then(function (b64) {
+      return fetch(API + '/api/listen', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ audio: b64, mime: type.split(';')[0] })
+      });
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      var q = (j && j.text) || '';
+      if (!q && !photoData) {
+        showError("Mr. Paul didn't catch that. Tap and try again.");
+        return;
+      }
+      ask(q);
+    }).catch(function () {
+      showError('Something went wrong listening. Tap and try again.');
+    });
+  }
+
+  // ---------- asking + speaking ----------
+  function ask(question) {
+    showThinking('Mr. Paul is thinking…');
+    var body = { question: question };
+    if (photoData) body.image = photoData;
+    fetch(API + '/api/ask', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.answer) { showError('Mr. Paul got stuck on that one. Tap and try again.'); return; }
+      showAnswer(question, j.answer, j.tool, j.url);
+      clearPhoto();
+      speak(j.answer);
+    }).catch(function () {
+      showError('Something went wrong. Tap and try again.');
+    });
+  }
+
+  function speak(text) {
+    statusEl.textContent = 'Mr. Paul is getting ready to speak…';
+    fetch(API + '/api/speak', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: text })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('voice');
+      return r.arrayBuffer();
+    }).then(function (ab) {
+      ensureAudio();
+      return new Promise(function (res, rej) { audioCtx.decodeAudioData(ab, res, rej); });
+    }).then(function (buf) {
+      lastBuffer = buf;
+      playBuffer(buf);
+    }).catch(function () {
+      setState('idle');
+      statusEl.textContent = 'Mr. Paul says (voice unavailable right now)';
+    });
+  }
+
+  // ---------- photo ----------
+  function clearPhoto() {
+    photoData = null; chip.style.display = 'none';
+    photoBtn.classList.remove('on'); $('photoLabel').textContent = 'Add photo';
+    photoInput.value = '';
+  }
+
+  photoBtn.addEventListener('click', function () { photoInput.click(); });
+  $('chipRemove').addEventListener('click', function () { clearPhoto(); setState(state === 'idle' ? 'idle' : state); });
+
+  photoInput.addEventListener('change', function () {
+    var f = photoInput.files && photoInput.files[0];
+    if (!f) return;
+    var img = new Image();
+    var url = URL.createObjectURL(f);
+    img.onload = function () {
+      var max = 1024, w = img.width, h = img.height;
+      if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+      else if (h > max) { w = Math.round(w * max / h); h = max; }
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      photoData = c.toDataURL('image/jpeg', 0.8);
+      chipImg.src = photoData; chip.style.display = 'flex';
+      photoBtn.classList.add('on'); $('photoLabel').textContent = 'Photo added';
+      URL.revokeObjectURL(url);
+      if (state === 'idle') setState('idle');
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+
+  // ---------- buttons ----------
+  talkBtn.addEventListener('click', function () {
+    ensureAudio();                     // unlocks sound on phones
+    savePanel.style.display = 'none';
+    if (state === 'listening') { stopListening(); return; }
+    if (state === 'busy') return;
+    stopAudio();
+    startListening();
+  });
+
+  pauseBtn.addEventListener('click', function () {
+    if (!audioCtx || !source) return;
+    if (!paused) { audioCtx.suspend(); paused = true; pauseBtn.textContent = 'Resume'; }
+    else { audioCtx.resume(); paused = false; pauseBtn.textContent = 'Pause'; }
+  });
+  $('stopBtn').addEventListener('click', function () { stopAudio(); setState('idle'); statusEl.textContent = 'Mr. Paul says'; });
+  $('replayBtn').addEventListener('click', function () { if (lastBuffer) playBuffer(lastBuffer); });
+  $('closeBtn').addEventListener('click', function () {
+    stopAudio(); setState('idle'); card.style.display = 'none'; note.style.display = 'none';
+  });
+
+  $('saveBtn').addEventListener('click', function () {
+    savePanel.style.display = savePanel.style.display === 'block' ? 'none' : 'block';
+  });
+  $('saveClose').addEventListener('click', function () { savePanel.style.display = 'none'; });
+})();
+</script>
+</body>
+</html>
