@@ -16,10 +16,13 @@ module.exports = async function handler(req, res) {
     const ext = type.includes('mp4') ? 'mp4' : type.includes('ogg') ? 'ogg' : 'webm';
 
     const form = new FormData();
-    form.append('model_id', 'scribe_v1');
+    form.append('model_id', process.env.HMP_STT_MODEL || 'scribe_v1');
     form.append('language_code', 'en');
     form.append('file', new Blob([buf], { type }), `question.${ext}`);
 
+    if (!process.env.ELEVENLABS_API_KEY) {
+      return res.status(500).json({ error: 'Missing ELEVENLABS_API_KEY in Vercel' });
+    }
     const r = await fetch('https://api.elevenlabs.io/v1/speech-to-text', {
       method: 'POST',
       headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY },
