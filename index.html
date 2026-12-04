@@ -258,6 +258,7 @@
       src.connect(an);
       var data = new Uint8Array(an.fftSize);
       var heard = false, quietSince = 0, startedAt = Date.now();
+      var floorSum = 0, floorN = 0, threshold = 0.04;
       var tick = function () {
         if (state !== 'listening') return;
         an.getByteTimeDomainData(data);
@@ -265,7 +266,12 @@
         for (var i = 0; i < data.length; i++) { var v = (data[i] - 128) / 128; sum += v * v; }
         var rms = Math.sqrt(sum / data.length);
         var now = Date.now();
-        if (rms > 0.04) { heard = true; quietSince = 0; }
+        if (now - startedAt < 400) {            // learn the background noise first
+          floorSum += rms; floorN++;
+          threshold = Math.max(0.04, (floorSum / floorN) * 2.2);
+          silenceRaf = requestAnimationFrame(tick); return;
+        }
+        if (rms > threshold) { heard = true; quietSince = 0; }
         else if (heard) {
           if (!quietSince) quietSince = now;
           if (now - quietSince > SILENCE_MS) { stopListening(); return; }
@@ -306,15 +312,25 @@
         body: JSON.stringify({ audio: b64, mime: type.split(';')[0] })
       });
     }).then(function (r) { return r.json(); }).then(function (j) {
-      var q = (j && j.text) || '';
+      if (j && j.error) {
+        showError("Mr. Paul's ears aren't working right now. Please try again in a minute.");
+        statusEl.textContent = 'Mr. Paul says (listen error: ' + String(j.detail || j.error).slice(0, 120) + ')';
+        return;
+      }
+      var q = cleanQuestion((j && j.text) || '');
       if (!q && !photoData) {
-        showError("Mr. Paul didn't catch that. Tap and try again.");
+        showError("Mr. Paul didn't catch that. Tap, wait a beat, then ask your question.");
         return;
       }
       ask(q);
     }).catch(function () {
       showError('Something went wrong listening. Tap and try again.');
     });
+  }
+
+  // drop a leading "Hey Mr. Paul" so only the real question is sent
+  function cleanQuestion(t) {
+    return t.replace(/^\s*(hey|hi|hello|ok|okay)?[\s,]*(mister|mr\.?)\s*paul[\s,.!?]*/i, '').trim();
   }
 
   // ---------- asking + speaking ----------
