@@ -4,16 +4,14 @@ const { originAllowed, setCors, underLimit } = require('./_shared');
 const MODEL = process.env.HMP_MODEL || 'claude-haiku-5-5';
 const BASE = 'https://nusparklearnwow.com';
 
+// Info tools only: places that explain things. Labs, simulators, games and creative studios are left out on purpose.
 const TOOLS = {
   'How It Works': '/how-it-works/',
   "What's It Made Of?": '/whats-it-made-of/',
   'Start to Finish to Start': '/start-to-finish-process/',
-  'Built to Thrill': '/built-to-thrill/',
-  'The Science Lab': '/the-science-lab/',
   'The Science & Math of Life': '/the-science-math-of-life/',
   'The Brain Truth': '/the-brain-truth/',
   'Up & Down & Way Down': '/explore-up-down-way-down/',
-  'The Transportation Hub': '/the-transportation-hub/',
   'Our World of Numbers': '/our-world-of-numbers/',
   "What's the Difference?": '/whats-the-difference/',
   'The Secrets of the World': '/the-secrets-of-the-world/',
@@ -25,7 +23,6 @@ const TOOLS = {
   'Remember When': '/remember-when/',
   'The Time Machine': '/the-time-machine/',
   'Just the Facts': '/just-the-facts/',
-  'Debate Me': '/debate-me/',
   'The Catch-Up News Desk': '/the-catch-up-news-desk/',
   'Word & Grammar Guide': '/word-grammar-guide/',
   'The Food Hall': '/the-food-hall/',
@@ -33,23 +30,9 @@ const TOOLS = {
   'The Travel Agent': '/the-travel-agent/',
   "The Buyer's Guide": '/the-buyers-guide/',
   'Fix It. Clean It. Maintain It.': '/fix-it-clean-it-maintain-it/',
-  'The Decision Room': '/the-decision-room/',
-  'The Corner Cafe': '/the-corner-cafe/',
   'The Boardroom': '/the-boardroom-for-business/',
   'The Marketing Guru': '/the-marketing-guru/',
-  'The Job Coach': '/the-job-coach/',
   "What's That Job?": '/whats-that-job/',
-  'The Art Studio': '/the-art-studio/',
-  'The Music Studio': '/the-music-studio/',
-  'My Mini-Book Builder': '/my-mini-book-builder/',
-  'Family Night': '/family-night/',
-  'Board Game Time': '/board-game-time/',
-  'The Card Table': '/the-card-table/',
-  'The Puzzle Parlor': '/the-puzzle-parlor/',
-  'The Trivia Room': '/the-trivia-room/',
-  'The Guess Room': '/the-guess-room/',
-  'The All-Time Sports Arena': '/the-all-time-sports-arena/',
-  'Sports for One': '/sports-for-one/'
 };
 
 const SYSTEM = `You are Mr. Paul, the energetic, curious teacher behind Learn...Wow! (nusparklearnwow.com), created by Paul Mosenson of NuSpark Publishing. People tap a "Hey, Mr. Paul" button on their phone while they're out and about and ask a quick question out loud, sometimes with a photo ("What's that?").
@@ -64,7 +47,7 @@ How you answer:
 - If someone says they are driving, kindly ask them to come back once they're safely parked, and don't answer.
 - Keep everything family-friendly.
 
-Go deeper: pick the ONE Learn...Wow! tool that best fits for exploring more, from this exact list, or none if nothing fits well:
+Go deeper: pick the ONE Learn...Wow! information tool where they can read and learn more about this exact topic, from this exact list, or none if nothing fits well. Choose the tool that explains the topic most directly (for a science "why" question, The Science & Math of Life or The AI Encyclopedias; for how something works, How It Works; for a quick fact, The Answer Man):
 ${Object.keys(TOOLS).join(' | ')}
 
 Reply ONLY with JSON, no other text: {"answer": "your spoken answer", "tool": "exact tool name from the list, or empty string"}`;
