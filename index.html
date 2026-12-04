@@ -9,29 +9,29 @@
   html, body { margin: 0; padding: 0; background: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1b2440; }
   .wrap { padding: 8px; max-width: 900px; margin: 0 auto; }
   .bar { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 8px; background: #14213d; border-radius: 16px; padding: 8px; }
-  .btn { border: 0; border-radius: 12px; cursor: pointer; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 6px; min-height: 64px; -webkit-tap-highlight-color: transparent; transition: transform .1s; }
+  .btn { border: 0; border-radius: 12px; cursor: pointer; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 12px 6px; min-height: 84px; -webkit-tap-highlight-color: transparent; transition: transform .1s; }
   .btn:active { transform: scale(.97); }
-  .btn svg { width: 24px; height: 24px; }
+  .btn svg { width: 30px; height: 30px; }
   .talk { background: #fca311; color: #14213d; }
-  .talk .t1 { font-weight: 700; font-size: 16px; }
-  .talk .t2 { font-size: 12px; }
+  .talk .t1 { font-weight: 800; font-size: 20px; }
+  .talk .t2 { font-size: 16px; font-weight: 600; }
   .talk.listening { background: #e63946; color: #fff; animation: pulse 1.2s ease-in-out infinite; }
   .talk.busy { background: #ffd27a; }
   @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(230,57,70,.6); } 50% { box-shadow: 0 0 0 8px rgba(230,57,70,0); } }
-  .side { background: #24345f; color: #fff; font-size: 13px; font-weight: 600; }
+  .side { background: #24345f; color: #fff; font-size: 15px; font-weight: 700; line-height: 1.2; }
   .side.on { background: #2a9d8f; }
-  .chip { display: none; align-items: center; gap: 8px; margin-top: 8px; background: #eef2fb; border-radius: 12px; padding: 6px 10px; font-size: 13px; }
+  .chip { display: none; align-items: center; gap: 8px; margin-top: 8px; background: #eef2fb; border-radius: 12px; padding: 8px 10px; font-size: 15px; }
   .chip img { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; }
-  .chip button { margin-left: auto; border: 0; background: #14213d; color: #fff; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+  .chip button { margin-left: auto; border: 0; background: #14213d; color: #fff; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 14px; cursor: pointer; }
   .card { display: none; margin-top: 8px; background: #fff; border: 1px solid #dfe5f2; border-radius: 16px; padding: 14px 16px; }
-  .status { font-size: 13px; color: #4a5578; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
-  .asked { font-size: 13px; color: #6b7493; font-style: italic; margin: 0 0 6px; }
-  .answer { font-size: 17px; line-height: 1.55; margin: 0 0 12px; }
+  .status { font-size: 15px; color: #4a5578; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+  .asked { font-size: 15px; color: #6b7493; font-style: italic; margin: 0 0 6px; }
+  .answer { font-size: 20px; line-height: 1.5; margin: 0 0 12px; }
   .controls { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-  .ctl { border: 1px solid #c9d2e8; background: #fff; color: #14213d; border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .deeper { display: none; width: 100%; text-align: center; text-decoration: none; background: #14213d; color: #fff; border-radius: 12px; padding: 12px; font-weight: 700; font-size: 15px; }
+  .ctl { border: 1px solid #c9d2e8; background: #fff; color: #14213d; border-radius: 10px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .deeper { display: none; width: 100%; text-align: center; text-decoration: none; background: #14213d; color: #fff; border-radius: 12px; padding: 14px; font-weight: 800; font-size: 17px; }
   .hg-row { display: none; flex-direction: column; align-items: center; padding: 8px 0 4px; }
-  .hg-row p { margin: 6px 0 0; font-size: 14px; color: #4a5578; }
+  .hg-row p { margin: 6px 0 0; font-size: 17px; color: #4a5578; }
   .hg { animation: flip 4s ease-in-out infinite; transform-origin: 50px 60px; }
   .ts { transform-box: fill-box; transform-origin: bottom; animation: drain 4s linear infinite; }
   .bs { transform-box: fill-box; transform-origin: bottom; animation: fill 4s linear infinite; }
@@ -40,12 +40,12 @@
   @keyframes drain { 0% { transform: scaleY(1); } 85%,100% { transform: scaleY(0); } }
   @keyframes fill { 0% { transform: scaleY(0); } 85%,100% { transform: scaleY(1); } }
   @keyframes stream { 0%,83% { opacity: 1; } 85%,100% { opacity: 0; } }
-  .save { display: none; margin-top: 8px; background: #fff; border: 1px solid #dfe5f2; border-radius: 16px; padding: 14px 16px; font-size: 15px; line-height: 1.5; }
-  .save h3 { margin: 0 0 8px; font-size: 16px; }
+  .save { display: none; margin-top: 8px; background: #fff; border: 1px solid #dfe5f2; border-radius: 16px; padding: 14px 16px; font-size: 17px; line-height: 1.5; }
+  .save h3 { margin: 0 0 8px; font-size: 19px; }
   .save ol { margin: 0 0 10px; padding-left: 20px; }
   .save b { color: #14213d; }
-  .note { font-size: 12px; color: #6b7493; margin: 8px 0 0; text-align: center; }
-  @media (max-width: 380px) { .side { font-size: 12px; } .talk .t1 { font-size: 15px; } }
+  .note { font-size: 14px; color: #6b7493; margin: 8px 0 0; text-align: center; }
+  @media (max-width: 380px) { .side { font-size: 14px; } .talk .t1 { font-size: 18px; } .talk .t2 { font-size: 15px; } }
 </style>
 </head>
 <body>
@@ -94,7 +94,7 @@
 
   <div class="card" id="card">
     <div class="hg-row" id="hgRow">
-      <svg width="64" height="76" viewBox="0 0 100 120" aria-hidden="true">
+      <svg width="80" height="96" viewBox="0 0 100 120" aria-hidden="true">
         <defs>
           <clipPath id="topc"><polygon points="23,13 77,13 51,58 49,58"/></clipPath>
           <clipPath id="botc"><polygon points="49,62 51,62 77,107 23,107"/></clipPath>
