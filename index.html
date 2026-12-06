@@ -131,7 +131,7 @@
 (function () {
   var API = '';                      // same Vercel project
   var BOOST = 1.9;                   // makes Mr. Paul louder (1.0 = normal)
-  var MAX_LISTEN_MS = 15000;
+  var MAX_LISTEN_MS = 60000;
   var SILENCE_MS = 1600;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -274,8 +274,8 @@
         if (rms > threshold) { heard = true; quietSince = 0; }
         else if (heard) {
           if (!quietSince) quietSince = now;
-          if (now - quietSince > SILENCE_MS) { stopListening(); return; }
-        } else if (now - startedAt > 7000) { stopListening(); return; }
+          /* stays on until you tap */
+        }
         silenceRaf = requestAnimationFrame(tick);
       };
       silenceRaf = requestAnimationFrame(tick);
